@@ -31,7 +31,7 @@ jobs:
         run: npm test
 
       - name: Docker Setup
-        uses: docker/build-push-action@v7
+        uses: docker/login-action@v3
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -39,7 +39,7 @@ jobs:
       - name: Docker build and push
         uses: docker/build-push-action@v7
         with:
-          context: ./frontend/Dockerfile
+          context: ./frontend
+          file: ./frontend/Dockerfile
           push: true
           tags: ${{ vars.DOCKERHUB_USERNAME }}/devboard-frontend:latest
-
