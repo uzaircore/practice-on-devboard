@@ -1,0 +1,36 @@
+# Goal  -- I have linti, build, test, frontend and backend
+# then Push the image to DockerHub
+
+name: CI 
+ 
+on:
+ push:
+  branches: [advance]
+
+jobs:
+  frontend:
+   runs-on: ubuntu-latest
+   steps:
+     - name: Checkout Code 
+       uses: actions/checkout@v7
+
+     - name: Setup Nodejs 
+       uses: actions/setup-node@v6
+       with:
+         node-version: '20'
+         cache: npm 
+         cache-dependency-path: frontend/package.json
+
+     - name: install npm packages 
+       run: npm install
+       working-directory: frontend
+
+     - name: run linter 
+       run: npm run lint
+       working-directory: frontend
+    
+     - name: run test
+       run: npm run
+       working-directory: frontend
+
+  #backend:
