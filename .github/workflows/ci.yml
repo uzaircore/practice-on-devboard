@@ -4,6 +4,7 @@ on:
     branches: [main]
 
 jobs:
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -42,3 +43,41 @@ jobs:
           file: ./frontend/Dockerfile
           push: true
           tags: ${{ vars.DOCKERHUB_USERNAME }}/devboard-frontend:latest
+
+  backend:
+     runs-on: ubuntu-latest
+     defaults:
+      run:
+        working-directory: backend
+     steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: "1.23"
+          go-version-file: 'go.mod'
+          cache-dependency-path: go.sum
+
+      - name: Run Go Formatter
+        run: go fmt
+
+      - name: Run Go vet
+        run: go vet
+
+      - name: Run tests
+        run: go test
+
+      - name: Docker Setup
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Docker build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: ./backend
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/backend-frontend:latest
